@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مختبر الروبوتات الذكي</title>
+    <style>
+        :root {
+            --bg-start: #e6e1db;
+            --bg-end: #cfc8bf;
+            --card-bg: #f7f5f2;
+            --primary: #8f887f;
+            --primary-hover: #6f675f;
+            --text: #2f2f2f;
+            --success: #6b8e23;
+            --error: #b22222;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            --radius: 16px;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+
+            body {
+                background: white !important;
+            }
+
+            .card {
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+            }
+
+            .print-only {
+                display: block !important;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            background: rgba(247, 245, 242, 0.9);
+            padding: 1rem 2rem;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-info {
+            font-size: 0.9rem;
+            text-align: right;
+        }
+
+        .header-info h1 {
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        /* Container */
+        main {
+            flex: 1;
+            margin-top: 100px;
+            padding: 2rem;
+            max-width: 900px;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Typography & Components */
+        h2 {
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-bottom: 0.5rem;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 50px;
+            height: 3px;
+            background: var(--primary);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: var(--radius);
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+
+        /* Game UI */
+        .stage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .stage-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 2px solid transparent;
+            position: relative;
+        }
+
+        .stage-card.locked {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: #eee;
+        }
+
+        .stage-card:not(.locked):hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .lock-icon {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 1.2rem;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            margin: 1.5rem 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .question-box {
+            margin-top: 1rem;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            text-align: right;
+            transition: 0.2s;
+            font-size: 1.05rem;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+            background: #f9f9f9;
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background: #f0ede9;
+        }
+
+        .option-btn.correct {
+            border-color: var(--success);
+            background: #f0fff0;
+            color: var(--success);
+        }
+
+        .option-btn.wrong {
+            border-color: var(--error);
+            background: #fffafa;
+            color: var(--error);
+        }
+
+        .feedback {
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-top: 1rem;
+            display: none;
+            font-weight: 600;
+        }
+
+        .feedback.correct {
+            display: block;
+            background: #e8f5e9;
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .feedback.wrong {
+            display: block;
+            background: #ffebee;
+            color: var(--error);
+            border: 1px solid var(--error);
+        }
+
+        .score-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        /* Results & Reports */
+        .badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-top: 0.5rem;
+            background: var(--primary);
+            color: white;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+
+        .leaderboard-table th,
+        .leaderboard-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+
+        .report-section {
+            background: #fff;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            border: 1px solid #ddd;
+            margin-top: 2rem;
+        }
+
+        .report-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed #eee;
+        }
+
+        /* Certificate Styling */
+        .certificate-container {
+            display: none;
+            width: 100%;
+            max-width: 800px;
+            padding: 3rem;
+            border: 15px double var(--primary);
+            background: #fff;
+            margin: 2rem auto;
+            text-align: center;
+            position: relative;
+        }
+
+        .certificate-header {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .certificate-body {
+            font-size: 1.2rem;
+            margin: 2rem 0;
+        }
+
+        .cert-name {
+            font-size: 2rem;
+            font-weight: bold;
+            border-bottom: 2px solid #333;
+            display: inline-block;
+            margin: 1rem 0;
+            padding: 0 2rem;
+        }
+
+        .certificate-footer {
+            margin-top: 3rem;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        /* Worksheet Styling */
+        .worksheet-container {
+            display: none;
+            padding: 2rem;
+            background: #fff;
+            border: 1px solid #000;
+        }
+
+        /* Utility */
+        .hidden {
+            display: none;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-1 {
+            margin-top: 1rem;
+        }
+
+        .mt-2 {
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="no-print">
+        <div class="logo">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="var(--primary)">
+                <path d="M12 2c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2m9 7h-6v13h-2v-6h-2v6H9V9H3V7h18v2z" />
+            </svg>
+        </div>
+        <div class="header-info">
+            <h1>مختبر الروبوتات الذكي</h1>
+            <div>تصميم وتنفيذ: أ/ نوف فيصل الرشيدي</div>
+            <div>معلم خبير مايكروسوفت الإبداعي</div>
+            <div>المدرسة المركزية بحائل</div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Home Screen -->
+        <section id="screen-home" class="card">
+            <h2 class="text-center">مرحباً بك في عالم الروبوت!</h2>
+            <p class="text-center mt-1">انطلق في رحلة تعلم تفاعلية لاستكشاف أساسيات وتقنيات الروبوتات.</p>
+            <div class="mt-2">
+                <label for="student-name">أدخل اسمك الكريم:</label>
+                <input type="text" id="student-name" placeholder="الاسم ثلاثي...">
+                <div class="text-center">
+                    <button class="btn" onclick="startGame()">ابدأ الرحلة 🚀</button>
+                    <button class="btn btn-outline" onclick="showScreen('screen-instructions')">تعليمات</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Instructions Screen -->
+        <section id="screen-instructions" class="card hidden">
+            <h2>تعليمات اللعبة</h2>
+            <ul>
+                <li>تتكون الرحلة من 3 مراحل متتالية.</li>
+                <li>يجب إكمال المرحلة الحالية لفتح المرحلة التالية.</li>
+                <li>كل مرحلة تحتوي على 6 أسئلة متنوعة (معرفة، تطبيق، تحليل).</li>
+                <li>النقاط: المستوى 1 (نقطة)، المستوى 2 (نقطتان)، المستوى 3 (3 نقاط).</li>
+                <li>في النهاية ستحصل على تقرير بمهاراتك وشهادة إنجاز.</li>
+            </ul>
+            <div class="text-center mt-2">
+                <button class="btn" onclick="showScreen('screen-home')">العودة للرئيسية</button>
+            </div>
+        </section>
+
+        <!-- Stages Map -->
+        <section id="screen-stages" class="card hidden">
+            <h2>خارطة المراحل</h2>
+            <p>مرحباً <span id="display-name"></span>، اختر المرحلة المتاحة للبدء:</p>
+            <div class="stage-grid">
+                <div id="stage-1-card" class="stage-card" onclick="startStage(1)">
+                    <h3>المرحلة الأولى</h3>
+                    <p>مفاهيم الروبوت</p>
+                    <div class="progress-bar-container">
+                        <div id="stage-1-prog" class="progress-fill"></div>
+                    </div>
+                </div>
+                <div id="stage-2-card" class="stage-card locked" onclick="startStage(2)">
+                    <span class="lock-icon">🔒</span>
+                    <h3>المرحلة الثانية</h3>
+                    <p>المكونات والقطع</p>
+                    <div class="progress-bar-container">
+                        <div id="stage-2-prog" class="progress-fill"></div>
+                    </div>
+                </div>
+                <div id="stage-3-card" class="stage-card locked" onclick="startStage(3)">
+                    <span class="lock-icon">🔒</span>
+                    <h3>المرحلة الثالثة</h3>
+                    <p>البرمجة والمنطق</p>
+                    <div class="progress-bar-container">
+                        <div id="stage-3-prog" class="progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-2">
+                <button id="btn-results" class="btn hidden" onclick="showResults()">عرض النتائج النهائية 🏆</button>
+            </div>
+        </section>
+
+        <!-- Quiz Screen -->
+        <section id="screen-quiz" class="card hidden">
+            <div class="score-display">
+                <span id="quiz-stage-title">المرحلة الأولى</span>
+                <span>النقاط: <span id="current-score">0</span></span>
+                <span>السؤال: <span id="question-num">1</span>/6</span>
+            </div>
+            <div class="progress-bar-container">
+                <div id="quiz-progress" class="progress-fill"></div>
+            </div>
+
+            <div class="question-box">
+                <h3 id="question-text">السؤال هنا؟</h3>
+                <div id="options-container" class="options-grid">
+                    <!-- Options injected by JS -->
+                </div>
+                <div id="feedback-box" class="feedback"></div>
+                <div class="text-center mt-1">
+                    <button id="btn-next" class="btn hidden" onclick="nextQuestion()">السؤال التالي ⬅️</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Screen -->
+        <section id="screen-results" class="card hidden">
+            <h2 class="text-center">نتائج الرحلة</h2>
+            <div class="text-center">
+                <div style="font-size: 1.5rem; margin-bottom: 1rem;">المجموع الكلي: <span id="final-score">0</span> / 72
+                </div>
+                <div id="mastery-badge" class="badge">مستوى الإتقان: خبير</div>
+            </div>
+
+            <div class="report-section">
+                <h3>تقرير المهارات المفقودة</h3>
+                <div id="missed-skills-list">
+                    <!-- Skills injected here -->
+                </div>
+            </div>
+
+            <div class="mt-2 text-center">
+                <button class="btn" onclick="saveToLeaderboard()">إضافة نتيجتي للصدارة</button>
+                <button class="btn btn-outline" onclick="prepareCertificate()">عرض الشهادة 📜</button>
+                <button class="btn btn-outline" onclick="prepareWorksheet()">ورقة عمل علاجية 📝</button>
+                <button class="btn btn-outline" onclick="resetGame()">إعادة المحاولة 🔄</button>
+            </div>
+
+            <div class="mt-2">
+                <h3>لوحة الصدارة (أفضل 5)</h3>
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>المركز</th>
+                            <th>الاسم</th>
+                            <th>النقاط</th>
+                            <th>التاريخ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Certificate (Print View) -->
+    <section id="certificate-print" class="certificate-container print-only">
+        <div class="certificate-header">شهادة إنجاز</div>
+        <p>يسر قسم التقنية الرقمية بالمدرسة المركزية بحائل</p>
+        <p>تحت إشراف المعلمة: نوف فيصل الرشيدي</p>
+        <div class="certificate-body">
+            أن يشهد بأن الطالب/الطالبة:
+            <div class="cert-name" id="cert-student-name">الاسم هنا</div>
+            <p>قد اجتاز بنجاح رحلة</p>
+            <h3>(مختبر الروبوتات الذكي)</h3>
+            <p>بـمستوى إتقان: <span id="cert-mastery">خبير</span></p>
+            <p>وبـرصيد نقاط: <span id="cert-score">0</span> من أصل 72</p>
+        </div>
+        <div class="certificate-footer">
+            <div>التاريخ: <span id="cert-date"></span></div>
+            <div>التوقيع: .....................</div>
+        </div>
+    </section>
+
+    <!-- Remedial Worksheet (Print View) -->
+    <section id="worksheet-print" class="worksheet-container print-only">
+        <h2 class="text-center">ورقة عمل علاجية: تقوية مهارات الروبوت</h2>
+        <div id="worksheet-content">
+            <p>بناءً على نتائجك في المختبر التفاعلي، ننصحك بمراجعة المهارات التالية:</p>
+            <div id="worksheet-skills-meta"></div>
+
+            <div class="mt-2">
+                <h3>أسئلة تدريبية مقترحة:</h3>
+                <ol id="worksheet-questions-list">
+                    <!-- Injected questions -->
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Questions Database
+        const questionsDB = [
+            // Stage 1: Concepts (6 questions)
+            {
+                stage: 1, level: 1, type: 'MCQ', skill: 'تعريف الروبوت',
+                q: 'ما التعريف الأقرب للروبوت؟',
+                options: ['آلة تنفذ مهامًا وفق برمجة/تعليمات', 'جهاز للترفيه فقط', 'برنامج على الهاتف فقط', 'شبكة إنترنت'],
+                ans: 0, explain: 'الروبوت هو آلة قابلة للبرمجة تنفذ مهاماً مختلفة تلقائياً.'
+            },
+            {
+                stage: 1, level: 1, type: 'TF', skill: 'مفهوم المتحكم',
+                q: 'المتحكم هو الجزء الذي يستقبل المدخلات ويصدر أوامر الإخراج.',
+                options: ['صح', 'خطأ'],
+                ans: 0, explain: 'المتحكم هو عقل الروبوت الذي يعالج البيانات ويتخذ القرارات.'
+            },
+            {
+                stage: 1, level: 2, type: 'MCQ', skill: 'تمييز الحساسات',
+                q: 'أي خيار يمثل (حساس)؟',
+                options: ['مستشعر مسافة', 'محرك', 'عجلة', 'ذراع ميكانيكي'],
+                ans: 0, explain: 'الحساسات هي أدوات تستشعر البيئة وترسل البيانات للمتحكم.'
+            },
+            {
+                stage: 1, level: 2, type: 'MCQ', skill: 'تمييز المشغلات',
+                q: 'أي خيار يمثل (مشغل/Actuator)؟',
+                options: ['محرك', 'مستشعر لون', 'مستشعر اصطدام', 'مستشعر مسافة'],
+                ans: 0, explain: 'المشغلات هي الأجزاء التي تنفذ الحركة أو الفعل مثل المحركات.'
+            },
+            {
+                stage: 1, level: 3, type: 'MCQ', skill: 'استكشاف الأخطاء',
+                q: 'إذا توقف الروبوت عن الحركة رغم أن الحساس يعمل بشكل صحيح، أين تكمن المشكلة غالباً؟',
+                options: ['في المشغلات (المحركات)', 'في الحساس نفسه', 'في البطارية فقط', 'في لون الروبوت'],
+                ans: 0, explain: 'بما أن الحساس يعمل، فإن الخلل يكون عادة في الجزء المسؤول عن تنفيذ الحركة.'
+            },
+            {
+                stage: 1, level: 3, type: 'MCQ', skill: 'الفرق بين الأتمتة والروبوت',
+                q: 'ما الذي يميز الروبوت عن آلة الغسيل العادية؟',
+                options: ['القدرة على استشعار البيئة واتخاذ قرار', 'وجود أزرار', 'القدرة على تنظيف الملابس', 'استخدام الكهرباء'],
+                ans: 0, explain: 'الروبوت يتميز بوجود حساسات وتفاعل مرن مع البيئة بخلاف الأتمتة البسيطة.'
+            },
+
+            // Stage 2: Hardware (6 questions)
+            {
+                stage: 2, level: 1, type: 'MCQ', skill: 'مصدر الطاقة',
+                q: 'ما هو الجزء المسؤول عن تزويد كافة أجزاء الروبوت بالطاقة؟',
+                options: ['البطارية', 'المعالج', 'المصباح', 'مستشعر اللون'],
+                ans: 0, explain: 'البطارية هي مصدر الطاقة الكهربائية للروبوت.'
+            },
+            {
+                stage: 2, level: 1, type: 'TF', skill: 'الأسلاك والتوصيل',
+                q: 'تستخدم الأسلاك لنقل البيانات والطاقة بين الحساسات والمتحكم.',
+                options: ['صح', 'خطأ'],
+                ans: 0, explain: 'الأسلاك هي وسيلة الربط الحيوي لتبادل الإشارات والقدرة.'
+            },
+            {
+                stage: 2, level: 2, type: 'MCQ', skill: 'وظيفة مستشعر المسافة',
+                q: 'أي حساس يستخدم لتفادي الاصطدام بالجدران؟',
+                options: ['مستشعر المسافة (الألتراسونيك)', 'مستشعر الصوت', 'مستشعر الرطوبة', 'مستشعر الضغط'],
+                ans: 0, explain: 'مستشعر المسافة يقيس البعد عن الأجسام لتفاديها.'
+            },
+            {
+                stage: 2, level: 2, type: 'MCQ', skill: 'حساس تتبع الخط',
+                q: 'أي حساس يمكن الروبوت من المشي فوق خط أسود مرسوم؟',
+                options: ['مستشعر الأشعة تحت الحمراء (IR)', 'مستشعر الحرارة', 'الميكروفون', 'البوصلة'],
+                ans: 0, explain: 'مستشعر IR يكتشف تباين الألوان بين الخط والأرضية.'
+            },
+            {
+                stage: 2, level: 3, type: 'MCQ', skill: 'تحليل المكونات',
+                q: 'روبوت مخصص للتعرف على وجوه البشر يحتاج بشكل أساسي إلى:',
+                options: ['كاميرا ومعالج قوي', 'محرك بخاري', 'مستشعر حرارة فقط', 'عجلات ضخمة'],
+                ans: 0, explain: 'التعرف على الوجوه يتطلب إدخالاً بصرياً (كاميرا) ومعالجة بيانات متقدمة.'
+            },
+            {
+                stage: 2, level: 3, type: 'MCQ', skill: 'التفاعل المتسلسل',
+                q: 'عندما نضغط على "زر البدء"، ما هو التسلسل الصحيح؟',
+                options: ['مدخلات (زر) -> معالجة (متحكم) -> مخرجات (محرك)', 'مخرجات -> مدخلات -> معالجة', 'معالجة -> مخرجات -> مدخلات', 'جميع ما سبق'],
+                ans: 0, explain: 'دورة عمل النظام هي دائماً: إدخال، معالجة، إخراج.'
+            },
+
+            // Stage 3: Programming (6 questions)
+            {
+                stage: 3, level: 1, type: 'MCQ', skill: 'حلقات التكرار',
+                q: 'أي لبنة برمجية تستخدم لتكرار حركة المربع 4 مرات؟',
+                options: ['كرر (Repeat)', 'إذا (If)', 'انتظر (Wait)', 'ابدأ (Start)'],
+                ans: 0, explain: 'التكرار يستخدم لإعادة تنفيذ الأوامر لعدد محدد من المرات.'
+            },
+            {
+                stage: 3, level: 1, type: 'TF', skill: 'الجمل الشرطية',
+                q: 'يستخدم الأمر (If) لاتخاذ قرار بناءً على حالة معينة.',
+                options: ['صح', 'خطأ'],
+                ans: 0, explain: 'الجملة الشرطية تسمح للروبوت بالتفرع في البرمجة حسب الظروف.'
+            },
+            {
+                stage: 3, level: 2, type: 'MCQ', skill: 'خوارزميات بسيطة',
+                q: 'لجعل الروبوت يتوقف إذا اقترب من جسم بمسافة 10سم، نحتاج:',
+                options: ['شرط مسافة وحساس ألتراسونيك', 'تكرار لانهائي فقط', 'حساس صوت فقط', 'زيادة السرعة'],
+                ans: 0, explain: 'المنطق يتطلب استشعار المسافة وربطها بشرط التوقف.'
+            },
+            {
+                stage: 3, level: 2, type: 'MCQ', skill: 'منطق الحركة',
+                q: 'إذا أردنا تحريك الروبوت لليمين، ماذا نفعل بالمحركين الجانبيين؟',
+                options: ['تثبيت اليمين وتحريك اليسار', 'تثبيت اليسار وتحريك اليمين', 'التحريك للخلف', 'إطفاء البطارية'],
+                ans: 0, explain: 'الدوران يعتمد على تفاوت سرعة أو اتجاه المحركين.'
+            },
+            {
+                stage: 3, level: 3, type: 'MCQ', skill: 'رصد الأخطاء البرمجية',
+                q: 'روبوت يكرر الحركة للأمام ولا يستجيب لحساس التوقف، ما الخطأ المحتمل؟',
+                options: ['الشرط وضع خارج حلقة التكرار', 'البطارية ضعيفة', 'المحرك يسخن', 'اللون غير مناسب'],
+                ans: 0, explain: 'في البرمجة، يجب وضع فحص الحساس داخل حلقة العمل المستمرة.'
+            },
+            {
+                stage: 3, level: 3, type: 'MCQ', skill: 'تصميم السلوك',
+                q: 'لبناء روبوت "مكنسة ذكية"، ما الأولوية البرمجية؟',
+                options: ['تغطية المساحة وتجنب العوائق', 'تشغيل الموسيقى', 'البحث عن الضوء', 'الدوران حول نفسه فقط'],
+                ans: 0, explain: 'السلوك الذكي للمكنسة يعتمد على خوارزمية المسح وتجنب الاصطدام.'
+            }
+        ];
+
+        // App State
+        let state = {
+            studentName: '',
+            currentStage: 0,
+            currentQuestionIdx: 0,
+            score: 0,
+            totalPossible: 72,
+            unlockedStages: [1],
+            stageProgress: { 1: 0, 2: 0, 3: 0 },
+            missedSkills: {},
+            missedByStage: { 1: 0, 2: 0, 3: 0 }
+        };
+
+        // Navigation
+        function showScreen(screenId) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(screenId).classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        // Logic
+        function startGame() {
+            const nameInput = document.getElementById('student-name');
+            if (nameInput.value.trim() === '') {
+                alert('الرجاء إدخال اسمك للبدء');
+                return;
+            }
+            state.studentName = nameInput.value;
+            document.getElementById('display-name').innerText = state.studentName;
+            showScreen('screen-stages');
+            updateStageMap();
+        }
+
+        function updateStageMap() {
+            for (let i = 1; i <= 3; i++) {
+                const card = document.getElementById(`stage-${i}-card`);
+                const prog = document.getElementById(`stage-${i}-prog`);
+
+                if (state.unlockedStages.includes(i)) {
+                    card.classList.remove('locked');
+                    const icon = card.querySelector('.lock-icon');
+                    if (icon) icon.classList.add('hidden');
+                }
+                prog.style.width = (state.stageProgress[i] / 6 * 100) + '%';
+            }
+
+            if (state.stageProgress[1] === 6 && state.stageProgress[2] === 6 && state.stageProgress[3] === 6) {
+                document.getElementById('btn-results').classList.remove('hidden');
+            }
+        }
+
+        function startStage(stageNum) {
+            if (!state.unlockedStages.includes(stageNum)) return;
+
+            state.currentStage = stageNum;
+            state.currentQuestionIdx = 0;
+            state.stageProgress[stageNum] = 0;
+
+            const titles = { 1: "المرحلة الأولى: مفاهيم الروبوت", 2: "المرحلة الثانية: المكونات والقطع", 3: "المرحلة الثالثة: البرمجة والمنطق" };
+            document.getElementById('quiz-stage-title').innerText = titles[stageNum];
+
+            loadQuestion();
+            showScreen('screen-quiz');
+        }
+
+        function loadQuestion() {
+            const stageQuestions = questionsDB.filter(q => q.stage === state.currentStage);
+            const qData = stageQuestions[state.currentQuestionIdx];
+
+            document.getElementById('question-num').innerText = state.currentQuestionIdx + 1;
+            document.getElementById('current-score').innerText = state.score;
+            document.getElementById('question-text').innerText = qData.q;
+            document.getElementById('quiz-progress').style.width = (state.currentQuestionIdx / 6 * 100) + '%';
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            qData.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => selectOption(idx);
+                container.appendChild(btn);
+            });
+
+            document.getElementById('feedback-box').className = 'feedback';
+            document.getElementById('btn-next').classList.add('hidden');
+        }
+
+        function selectOption(selectedIdx) {
+            const stageQuestions = questionsDB.filter(q => q.stage === state.currentStage);
+            const qData = stageQuestions[state.currentQuestionIdx];
+
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach(b => b.onclick = null); // Disable further clicks
+
+            const feedback = document.getElementById('feedback-box');
+
+            if (selectedIdx === qData.ans) {
+                btns[selectedIdx].classList.add('correct');
+                feedback.innerHTML = `✅ صحيح! <br> ${qData.explain}`;
+                feedback.className = 'feedback correct';
+                state.score += (qData.level === 1 ? 1 : (qData.level === 2 ? 2 : 3));
+            } else {
+                btns[selectedIdx].classList.add('wrong');
+                btns[qData.ans].classList.add('correct');
+                feedback.innerHTML = `❌ غير صحيح. <br> الإجابة الصحيحة هي: ${qData.options[qData.ans]} <br> ${qData.explain}`;
+                feedback.className = 'feedback wrong';
+
+                // Track missed skill
+                state.missedSkills[qData.skill] = (state.missedSkills[qData.skill] || 0) + 1;
+                state.missedByStage[state.currentStage]++;
+            }
+
+            state.stageProgress[state.currentStage]++;
+            document.getElementById('btn-next').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            state.currentQuestionIdx++;
+            if (state.currentQuestionIdx < 6) {
+                loadQuestion();
+            } else {
+                // Stage finished
+                if (state.currentStage < 3 && !state.unlockedStages.includes(state.currentStage + 1)) {
+                    state.unlockedStages.push(state.currentStage + 1);
+                }
+                showScreen('screen-stages');
+                updateStageMap();
+            }
+        }
+
+        function showResults() {
+            showScreen('screen-results');
+            document.getElementById('final-score').innerText = state.score;
+
+            const percentage = (state.score / state.totalPossible) * 100;
+            let mastery = '';
+            let badgeClass = '';
+
+            if (percentage < 45) { mastery = 'مبتدئ'; }
+            else if (percentage < 80) { mastery = 'متقن'; }
+            else { mastery = 'خبير'; }
+
+            const badge = document.getElementById('mastery-badge');
+            badge.innerText = `مستوى الإتقان: ${mastery}`;
+
+            // Missed Skills Report
+            const list = document.getElementById('missed-skills-list');
+            list.innerHTML = '';
+
+            const skills = Object.keys(state.missedSkills);
+            if (skills.length === 0) {
+                list.innerHTML = '<p>تهانينا! لقد أتقنت جميع المهارات بنجاح مبهر.</p>';
+            } else {
+                skills.forEach(skill => {
+                    const div = document.createElement('div');
+                    div.className = 'report-item';
+
+                    // Find which stage this skill belongs to
+                    const qObj = questionsDB.find(q => q.skill === skill);
+                    div.innerHTML = `<span>مهارة: ${skill}</span> <span>تكرار الخطأ: ${state.missedSkills[skill]} (راجع المرحلة ${qObj.stage})</span>`;
+                    list.appendChild(div);
+                });
+            }
+
+            loadLeaderboard();
+        }
+
+        function saveToLeaderboard() {
+            let leaderboard = JSON.parse(localStorage.getItem('robotics_leaderboard') || '[]');
+            const entry = {
+                name: state.studentName,
+                score: state.score,
+                date: new Date().toLocaleDateString('ar-SA')
+            };
+            leaderboard.push(entry);
+            leaderboard.sort((a, b) => b.score - a.score);
+            leaderboard = leaderboard.slice(0, 5); // Top 5
+            localStorage.setItem('robotics_leaderboard', JSON.stringify(leaderboard));
+            alert('تمت إضافة النتيجة بنجاح!');
+            loadLeaderboard();
+        }
+
+        function loadLeaderboard() {
+            const leaderboard = JSON.parse(localStorage.getItem('robotics_leaderboard') || '[]');
+            const tbody = document.getElementById('leaderboard-body');
+            tbody.innerHTML = '';
+            leaderboard.forEach((entry, idx) => {
+                const row = `<tr><td>${idx + 1}</td><td>${entry.name}</td><td>${entry.score}</td><td>${entry.date}</td></tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function prepareCertificate() {
+            document.getElementById('cert-student-name').innerText = state.studentName;
+            document.getElementById('cert-score').innerText = state.score;
+            document.getElementById('cert-mastery').innerText = document.getElementById('mastery-badge').innerText.split(': ')[1];
+            document.getElementById('cert-date').innerText = new Date().toLocaleDateString('ar-SA');
+            window.print();
+        }
+
+        function prepareWorksheet() {
+            const list = document.getElementById('worksheet-questions-list');
+            list.innerHTML = '';
+            const meta = document.getElementById('worksheet-skills-meta');
+            meta.innerHTML = 'المهارات المفقودة: ' + Object.keys(state.missedSkills).join('، ');
+
+            // Suggest 1 question for each missed skill
+            Object.keys(state.missedSkills).forEach(skill => {
+                const q = questionsDB.find(obj => obj.skill === skill);
+                const li = document.createElement('li');
+                li.style.marginBottom = '1.5rem';
+                li.innerHTML = `<strong>${q.q}</strong><br><br>
+                                الإجابة: .................................<br>
+                                السبب العلمي: .................................`;
+                list.appendChild(li);
+            });
+            window.print();
+        }
+
+        function resetGame() {
+            if (confirm('هل تريد فعلاً إعادة المحاولة؟ سيتم تصفير النقاط الحالية.')) {
+                state.score = 0;
+                state.unlockedStages = [1];
+                state.stageProgress = { 1: 0, 2: 0, 3: 0 };
+                state.missedSkills = {};
+                state.missedByStage = { 1: 0, 2: 0, 3: 0 };
+                startGame();
+            }
+        }
+
+        // Initialize
+        window.onload = loadLeaderboard;
+    </script>
+</body>
+
+</html>
